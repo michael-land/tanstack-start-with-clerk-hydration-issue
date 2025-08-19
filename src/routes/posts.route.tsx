@@ -1,27 +1,33 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
-import { postsQueryOptions } from '../utils/posts'
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Link, Outlet, createFileRoute } from '@tanstack/react-router';
+import { postsQueryOptions } from '../utils/posts';
+import { SignedIn, UserButton, SignedOut, SignInButton } from '@clerk/tanstack-react-start';
 
 export const Route = createFileRoute('/posts')({
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(postsQueryOptions())
+    await context.queryClient.ensureQueryData(postsQueryOptions());
   },
   head: () => ({
     meta: [{ title: 'Posts' }],
   }),
   component: PostsComponent,
-})
+});
 
 function PostsComponent() {
-  const postsQuery = useSuspenseQuery(postsQueryOptions())
+  const postsQuery = useSuspenseQuery(postsQueryOptions());
 
   return (
     <div className="p-2 flex gap-2">
+      <SignedIn>
+        <p>You are signed in</p>
+        <UserButton />
+      </SignedIn>
+      <SignedOut>
+        <p>You are signed out</p>
+        <SignInButton />
+      </SignedOut>
       <ul className="list-disc pl-4">
-        {[
-          ...postsQuery.data,
-          { id: 'i-do-not-exist', title: 'Non-existent Post' },
-        ].map((post) => {
+        {[...postsQuery.data, { id: 'i-do-not-exist', title: 'Non-existent Post' }].map((post) => {
           return (
             <li key={post.id} className="whitespace-nowrap">
               <Link
@@ -35,11 +41,11 @@ function PostsComponent() {
                 <div>{post.title.substring(0, 20)}</div>
               </Link>
             </li>
-          )
+          );
         })}
       </ul>
       <hr />
       <Outlet />
     </div>
-  )
+  );
 }
